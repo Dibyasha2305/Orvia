@@ -25,8 +25,18 @@ async def lifespan(application):
     yield
 
 app = FastAPI(title="ORVIA — The Agent Intelligence Lab", description="An experimentation platform for autonomous and multi-agent systems.", version="1.0.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-world = None
+frontend_origins = os.getenv(
+    "FRONTEND_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173,https://orvia-eight.vercel.app"
+).split(",")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip().rstrip("/") for origin in frontend_origins],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 simulation_status = "idle"
 simulation_lock = Lock()
 
